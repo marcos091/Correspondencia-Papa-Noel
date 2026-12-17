@@ -1,0 +1,190 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&display=swap");
+@import "tailwindcss";
+
+/* Variables de diseño: rojo navidad, verde pino, dorado antiguo y papel de carta antiguo */
+:root {
+  --fondo-papel-base: #efe0bf;
+  --fondo-papel-claro: #f7ecd4;
+  --fondo-papel-borde: #dec496;
+  --papel-postal: #fcf6e8;
+  --tinta-principal: #231710;
+  --tinta-secundaria: #523e30;
+  --rojo-navidad: #9e1b24;
+  --rojo-navidad-oscuro: #7a1119;
+  --verde-pino: #164e32;
+  --verde-pino-oscuro: #0f3a24;
+  --dorado-acento: #c8963e;
+  --dorado-texto: #7d5208;
+  --borde-pergamino: #d6bd92;
+}
+
+@layer base {
+  body {
+    background-color: var(--fondo-papel-base);
+    color: var(--tinta-principal);
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Fondo con textura sutil y pátina de papel de carta antiguo */
+.fondo-papel-antiguo {
+  background-color: var(--fondo-papel-base);
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 250, 236, 0.85) 0%, transparent 52%),
+    radial-gradient(ellipse at 85% 20%, rgba(212, 168, 67, 0.14) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 55%, rgba(252, 244, 224, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(138, 96, 44, 0.2) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%238c622d' fill-opacity='0.045'%3E%3Ccircle cx='14' cy='22' r='1'/%3E%3Ccircle cx='46' cy='11' r='0.8'/%3E%3Ccircle cx='88' cy='34' r='1.1'/%3E%3Ccircle cx='106' cy='78' r='0.9'/%3E%3Ccircle cx='28' cy='74' r='1'/%3E%3Ccircle cx='66' cy='96' r='0.8'/%3E%3Cpath d='M18 52h9v1h-9zM74 16h12v1H74zM40 108h10v1H40z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Tipografía serif editorial para títulos */
+.fuente-postal {
+  font-family: Georgia, "Times New Roman", Cambria, serif;
+}
+
+/* Tipografía manuscrita para el mensaje de la postal */
+.fuente-manuscrita {
+  font-family:
+    "Caveat",
+    "Segoe Script",
+    "Bradley Hand",
+    "Apple Chancery",
+    "Lucida Handwriting",
+    cursive;
+}
+
+/* Tipografía caligráfica para la firma oficial */
+.fuente-firma {
+  font-family:
+    "Dancing Script",
+    "Caveat",
+    "Brush Script MT",
+    "Segoe Script",
+    "Apple Chancery",
+    cursive;
+}
+
+/* Borde troquelado tipo sello postal real mediante border-image SVG escalable */
+.borde-sello-postal {
+  border: 11px solid transparent;
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cdefs%3E%3Cmask id='s'%3E%3Crect width='48' height='48' fill='white'/%3E%3Ccircle cx='0' cy='0' r='5.2' fill='black'/%3E%3Ccircle cx='24' cy='0' r='5.2' fill='black'/%3E%3Ccircle cx='48' cy='0' r='5.2' fill='black'/%3E%3Ccircle cx='0' cy='24' r='5.2' fill='black'/%3E%3Ccircle cx='48' cy='24' r='5.2' fill='black'/%3E%3Ccircle cx='0' cy='48' r='5.2' fill='black'/%3E%3Ccircle cx='24' cy='48' r='5.2' fill='black'/%3E%3Ccircle cx='48' cy='48' r='5.2' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='48' height='48' fill='%23faf0d8' mask='url(%23s)'/%3E%3C/svg%3E");
+  border-image-slice: 16 fill;
+  border-image-width: 11px;
+  border-image-repeat: round;
+  filter: drop-shadow(0 10px 20px rgba(74, 47, 18, 0.16));
+}
+
+/* Marco clásico navideño en rojo navidad, verde pino y dorado */
+.borde-correo-aereo {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #9e1b24 0px,
+    #9e1b24 10px,
+    #d4a843 10px,
+    #d4a843 14px,
+    #fcf6e8 14px,
+    #fcf6e8 20px,
+    #164e32 20px,
+    #164e32 30px,
+    #d4a843 30px,
+    #d4a843 34px,
+    #fcf6e8 34px,
+    #fcf6e8 40px
+  );
+}
+
+/* Líneas suaves de papel carta antiguo dentro de la postal */
+.papel-postal-lineado {
+  background-color: #fdf7ea;
+  background-image:
+    radial-gradient(ellipse at top right, rgba(212, 168, 67, 0.1), transparent 55%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(168, 128, 72, 0.16) 31px,
+      rgba(168, 128, 72, 0.16) 32px
+    );
+}
+
+/* Animación de copos de nieve por GPU */
+@keyframes caer-nieve {
+  0% {
+    transform: translate3d(0, -6vh, 0);
+  }
+  50% {
+    transform: translate3d(16px, 52vh, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 108vh, 0);
+  }
+}
+
+.copo-nieve {
+  background: radial-gradient(
+    circle,
+    #ffffff 38%,
+    rgba(255, 250, 236, 0.88) 76%,
+    transparent 100%
+  );
+  box-shadow: 0 1px 3px rgba(122, 82, 34, 0.28);
+  will-change: transform;
+  animation-name: caer-nieve;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Animación del trineo corriendo en el cielo superior */
+@keyframes deslizar-trineo {
+  0% {
+    transform: translate3d(-240px, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 240px), 0, 0);
+  }
+}
+
+@keyframes vaiven-trineo {
+  0%,
+  100% {
+    transform: translate3d(0, -3px, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0) rotate(1deg);
+  }
+}
+
+.trineo-pista {
+  will-change: transform;
+  animation: deslizar-trineo 28s linear infinite;
+}
+
+.trineo-vaiven {
+  will-change: transform;
+  animation: vaiven-trineo 3.2s ease-in-out infinite;
+}
+
+/* Respeto a usuarios con preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .copo-nieve {
+    display: none;
+  }
+
+  .trineo-pista,
+  .trineo-vaiven {
+    animation: none;
+  }
+
+  .trineo-pista {
+    transform: translate3d(1.5rem, 0, 0);
+  }
+}
