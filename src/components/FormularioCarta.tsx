@@ -99,7 +99,7 @@ export function FormularioCarta({
   return (
     <section
       aria-labelledby="titulo-formulario"
-      className="rounded-3xl border-2 border-[#c8963e]/45 bg-[#fcf6e8] p-5 shadow-[0_12px_30px_-12px_rgba(74,47,18,0.22),inset_0_0_28px_rgba(180,132,64,0.08)] sm:p-8"
+      className="rounded-3xl border-2 border-[#ffd86b]/55 bg-[#fcf6e8] p-5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55),inset_0_0_28px_rgba(180,132,64,0.08)] sm:p-8"
     >
       <div className="mb-6 border-b border-[#c8963e]/35 pb-4">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#164e32]/25 bg-[#164e32]/10 px-3 py-1 text-xs font-bold tracking-wide text-[#164e32] uppercase">

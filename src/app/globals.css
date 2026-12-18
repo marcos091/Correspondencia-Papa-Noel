@@ -1,8 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&display=swap");
 @import "tailwindcss";
 
-/* Variables de diseño: rojo navidad, verde pino, dorado antiguo y papel de carta antiguo */
+/* Variables de diseño: cielo navideño nocturno, rojo navidad, verde pino, dorado antiguo y papel de carta */
 :root {
+  --fondo-noche-base: #071422;
+  --fondo-noche-bosque: #0d2b22;
   --fondo-papel-base: #efe0bf;
   --fondo-papel-claro: #f7ecd4;
   --fondo-papel-borde: #dec496;
@@ -14,13 +16,14 @@
   --verde-pino: #164e32;
   --verde-pino-oscuro: #0f3a24;
   --dorado-acento: #c8963e;
+  --dorado-brillante: #ffd86b;
   --dorado-texto: #7d5208;
   --borde-pergamino: #d6bd92;
 }
 
 @layer base {
   body {
-    background-color: var(--fondo-papel-base);
+    background-color: var(--fondo-noche-base);
     color: var(--tinta-principal);
     font-family:
       ui-sans-serif,
@@ -35,15 +38,16 @@
   }
 }
 
-/* Fondo con textura sutil y pátina de papel de carta antiguo */
-.fondo-papel-antiguo {
-  background-color: var(--fondo-papel-base);
+/* Fondo navideño nocturno con cielo polar, aurora boreal sutil y reflejos dorados */
+.fondo-navidad-noche {
+  background-color: var(--fondo-noche-base);
   background-image:
-    radial-gradient(ellipse at 18% 12%, rgba(255, 250, 236, 0.85) 0%, transparent 52%),
-    radial-gradient(ellipse at 85% 20%, rgba(212, 168, 67, 0.14) 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 55%, rgba(252, 244, 224, 0.55) 0%, transparent 65%),
-    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(138, 96, 44, 0.2) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%238c622d' fill-opacity='0.045'%3E%3Ccircle cx='14' cy='22' r='1'/%3E%3Ccircle cx='46' cy='11' r='0.8'/%3E%3Ccircle cx='88' cy='34' r='1.1'/%3E%3Ccircle cx='106' cy='78' r='0.9'/%3E%3Ccircle cx='28' cy='74' r='1'/%3E%3Ccircle cx='66' cy='96' r='0.8'/%3E%3Cpath d='M18 52h9v1h-9zM74 16h12v1H74zM40 108h10v1H40z'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(ellipse at 18% 14%, rgba(25, 118, 92, 0.34) 0%, transparent 48%),
+    radial-gradient(ellipse at 82% 10%, rgba(212, 168, 67, 0.22) 0%, transparent 42%),
+    radial-gradient(ellipse at 52% 48%, rgba(158, 27, 36, 0.16) 0%, transparent 56%),
+    radial-gradient(ellipse at 50% 100%, rgba(16, 62, 42, 0.72) 0%, transparent 62%),
+    linear-gradient(180deg, #06111e 0%, #0a2033 42%, #0c2a24 78%, #071915 100%);
+  background-attachment: fixed;
 }
 
 /* Tipografía serif editorial para títulos */
@@ -80,7 +84,7 @@
   border-image-slice: 16 fill;
   border-image-width: 11px;
   border-image-repeat: round;
-  filter: drop-shadow(0 10px 20px rgba(74, 47, 18, 0.16));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.28));
 }
 
 /* Marco clásico navideño en rojo navidad, verde pino y dorado */
@@ -116,75 +120,289 @@
     );
 }
 
-/* Animación de copos de nieve por GPU */
-@keyframes caer-nieve {
-  0% {
-    transform: translate3d(0, -6vh, 0);
+/* Estrellas titilantes del cielo nocturno */
+@keyframes titilar-estrella {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
   }
   50% {
-    transform: translate3d(16px, 52vh, 0);
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+.estrella-cielo {
+  will-change: transform, opacity;
+  animation: titilar-estrella 3.8s ease-in-out infinite;
+}
+
+/* Animación de copos de nieve grandes por GPU con rotación y deriva lateral */
+@keyframes caer-nieve-grande {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(24px, 34vh, 0) rotate(120deg);
+  }
+  66% {
+    transform: translate3d(-20px, 70vh, 0) rotate(240deg);
   }
   100% {
-    transform: translate3d(-10px, 108vh, 0);
+    transform: translate3d(10px, 112vh, 0) rotate(360deg);
   }
 }
 
 .copo-nieve {
-  background: radial-gradient(
-    circle,
-    #ffffff 38%,
-    rgba(255, 250, 236, 0.88) 76%,
-    transparent 100%
-  );
-  box-shadow: 0 1px 3px rgba(122, 82, 34, 0.28);
   will-change: transform;
-  animation-name: caer-nieve;
+  animation-name: caer-nieve-grande;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
-/* Animación del trineo corriendo en el cielo superior */
-@keyframes deslizar-trineo {
-  0% {
-    transform: translate3d(-240px, 0, 0);
+.copo-nieve-esfera {
+  background: radial-gradient(
+    circle at 35% 35%,
+    #ffffff 0%,
+    rgba(240, 249, 255, 0.92) 48%,
+    rgba(191, 227, 255, 0.25) 85%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.48);
+}
+
+/* Luces navideñas de la guirnalda: encendido y apagado en fases alternadas */
+@keyframes parpadeo-luz-a {
+  0%,
+  42% {
+    opacity: 1;
+    filter: brightness(1.35) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 18px currentColor);
+  }
+  50%,
+  92% {
+    opacity: 0.2;
+    filter: brightness(0.45) drop-shadow(0 0 0 transparent);
   }
   100% {
-    transform: translate3d(calc(100vw + 240px), 0, 0);
+    opacity: 1;
+    filter: brightness(1.35) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 18px currentColor);
   }
 }
 
+@keyframes parpadeo-luz-b {
+  0%,
+  42% {
+    opacity: 0.2;
+    filter: brightness(0.45) drop-shadow(0 0 0 transparent);
+  }
+  50%,
+  92% {
+    opacity: 1;
+    filter: brightness(1.35) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 18px currentColor);
+  }
+  100% {
+    opacity: 0.2;
+    filter: brightness(0.45) drop-shadow(0 0 0 transparent);
+  }
+}
+
+@keyframes parpadeo-luz-c {
+  0%,
+  25% {
+    opacity: 1;
+    filter: brightness(1.4) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 18px currentColor);
+  }
+  33%,
+  68% {
+    opacity: 0.18;
+    filter: brightness(0.4) drop-shadow(0 0 0 transparent);
+  }
+  76%,
+  100% {
+    opacity: 1;
+    filter: brightness(1.4) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 18px currentColor);
+  }
+}
+
+.luz-navidena-a {
+  animation: parpadeo-luz-a 1.8s ease-in-out infinite;
+}
+
+.luz-navidena-b {
+  animation: parpadeo-luz-b 1.8s ease-in-out infinite;
+}
+
+.luz-navidena-c {
+  animation: parpadeo-luz-c 2.4s ease-in-out infinite;
+}
+
+/* Entrada triunfal del trineo al iniciar la página */
+@keyframes entrada-trineo-cielo {
+  0% {
+    transform: translate3d(-720px, 14vh, 0) scale(0.92) rotate(-3deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  48% {
+    transform: translate3d(32vw, 5vh, 0) scale(1.06) rotate(-1.5deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 180px), -4vh, 0) scale(0.92) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+/* Flotación suave del trineo ya ubicado al fondo */
 @keyframes vaiven-trineo {
   0%,
   100% {
-    transform: translate3d(0, -3px, 0) rotate(-1deg);
+    transform: translate3d(0, -4px, 0) rotate(-1.2deg);
   }
   50% {
-    transform: translate3d(0, 4px, 0) rotate(1deg);
+    transform: translate3d(0, 6px, 0) rotate(1.2deg);
   }
 }
 
-.trineo-pista {
+@keyframes patrulla-trineo-fondo {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-26px, 8px, 0);
+  }
+}
+
+.trineo-entrada {
+  will-change: transform, opacity;
+  animation: entrada-trineo-cielo 5.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.trineo-fondo-reposo {
   will-change: transform;
-  animation: deslizar-trineo 28s linear infinite;
+  animation: patrulla-trineo-fondo 9s ease-in-out infinite;
 }
 
 .trineo-vaiven {
   will-change: transform;
-  animation: vaiven-trineo 3.2s ease-in-out infinite;
+  animation: vaiven-trineo 3s ease-in-out infinite;
+}
+
+/* Movimiento de saludo para el logo navideño de Código Facilito */
+@keyframes saludo-codigo-facilito {
+  0%,
+  100% {
+    transform: rotate(-2.5deg) translateY(0px);
+  }
+  20% {
+    transform: rotate(3.5deg) translateY(-3px);
+  }
+  40% {
+    transform: rotate(-3deg) translateY(0px);
+  }
+  60% {
+    transform: rotate(4deg) translateY(-4px);
+  }
+  80% {
+    transform: rotate(-1.5deg) translateY(-1px);
+  }
+}
+
+@keyframes mano-saludo {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  15% {
+    transform: rotate(22deg) scale(1.1);
+  }
+  30% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  45% {
+    transform: rotate(24deg) scale(1.1);
+  }
+  60% {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  75% {
+    transform: rotate(12deg) scale(1.02);
+  }
+}
+
+@keyframes brillo-texto-dinamico {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animacion-saludo-logo {
+  transform-origin: 65% 85%;
+  animation: saludo-codigo-facilito 2.8s ease-in-out infinite;
+}
+
+.animacion-mano-saludo {
+  transform-origin: 70% 70%;
+  animation: mano-saludo 1.9s ease-in-out infinite;
+}
+
+.texto-gracias-dinamico {
+  background-image: linear-gradient(
+    90deg,
+    #ffd86b 0%,
+    #ffffff 25%,
+    #5eead4 50%,
+    #fca5a5 75%,
+    #ffd86b 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brillo-texto-dinamico 4.5s linear infinite;
 }
 
 /* Respeto a usuarios con preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
+  .copo-nieve,
+  .estrella-cielo,
+  .luz-navidena-a,
+  .luz-navidena-b,
+  .luz-navidena-c,
+  .trineo-entrada,
+  .trineo-fondo-reposo,
+  .trineo-vaiven,
+  .animacion-saludo-logo,
+  .animacion-mano-saludo,
+  .texto-gracias-dinamico {
+    animation: none;
+  }
+
   .copo-nieve {
     display: none;
   }
 
-  .trineo-pista,
-  .trineo-vaiven {
-    animation: none;
+  .luz-navidena-a,
+  .luz-navidena-b,
+  .luz-navidena-c {
+    opacity: 0.95;
   }
 
-  .trineo-pista {
-    transform: translate3d(1.5rem, 0, 0);
+  .texto-gracias-dinamico {
+    color: #ffd86b;
+    background-image: none;
   }
 }

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 /**
  * Layout raíz de la aplicación.
- * Define el idioma español, metadatos y el fondo de papel antiguo.
+ * Define el idioma español, metadatos y el fondo navideño nocturno.
  */
 export default function RootLayout({
   children,
@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="fondo-papel-antiguo min-h-screen text-[#231710] selection:bg-[#9e1b24]/15 selection:text-[#7a1119]">
+      <body className="fondo-navidad-noche min-h-screen text-[#231710] selection:bg-[#9e1b24]/25 selection:text-[#fff9ec]">
         {children}
       </body>
     </html>

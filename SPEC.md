@@ -20,20 +20,35 @@
 
 ## Identidad visual y ambientación
 
-### Paleta de colores y fondo de papel antiguo (`src/app/globals.css` y `src/app/layout.tsx`)
+### Paleta de colores y fondo navideño nocturno (`src/app/globals.css` y `src/app/layout.tsx`)
 
+- **Cielo navideño nocturno (`.fondo-navidad-noche`):** degradado profundo de noche polar (`#06111e` → `#0a2033` → `#0c2a24` → `#071915`) con reflejos radiales de aurora boreal en verde esmeralda, destellos dorados y halo cálido en el centro.
 - **Rojo Navidad:** `#9e1b24` (principal) y `#7a1119` (estado *hover* y énfasis).
 - **Verde Pino:** `#164e32` (principal) y `#0f3a24` (oscuro).
-- **Dorado Antiguo:** `#c8963e` y `#d4a843` para bordes, sellos y detalles decorativos; `#7d5208` para textos dorados con contraste accesible sobre papel claro.
-- **Papel de carta antiguo (`.fondo-papel-antiguo`):** base crema pergamino (`#efe0bf` / `#f7ecd4` / `#fcf6e8`) con degradados radiales de pátina cálida, viñeta suave en los bordes y textura sutil de fibras en SVG estático.
-- **Contraste:** tipografía principal en tinta espresso oscura (`#231710`) y tinta secundaria cálida (`#523e30`) sobre tarjetas de papel pergamino opaco (`#fcf6e8`).
+- **Dorado Navideño:** `#ffd86b`, `#c8963e` y `#d4a843` para títulos destacados, bordes, luces y sellos; `#7d5208` para textos dorados sobre tarjetas claras.
+- **Paneles y contraste:** sobre el fondo nocturno oscuro, el encabezado utiliza tipografía crema cálida (`#fff9ec`) y dorado brillante (`#ffd86b`), mientras los paneles de escritura y lectura mantienen tarjetas de papel pergamino opaco (`#fcf6e8`) con tinta espresso oscura (`#231710`) y tinta secundaria cálida (`#523e30`).
 
-### Fondo navideño animado (`src/components/FondoNavideno.tsx`)
+### Guirnaldas y luces navideñas (`src/components/GuirnaldaLuces.tsx`)
 
-- **Capa trasera no intrusiva:** ubicada en `fixed inset-0 z-0 pointer-events-none aria-hidden="true"` detrás del contenido principal (`z-10`) para no afectar la legibilidad ni interceptar interacciones.
-- **Nieve cayendo sutil:** 16 copos deterministas en escritorio (6 marcados con `hidden sm:block`, por lo que en dispositivos móviles se renderizan 10 copos) con tamaños y duraciones escalonadas.
-- **Trineo corriendo:** ilustración SVG ligera de Papá Noel en su trineo tirado por renos (con Rodolfo al frente y estela dorada) deslizándose por la franja superior.
-- **Rendimiento móvil y accesibilidad:** animaciones 100 % CSS por GPU mediante `transform: translate3d(...)` (`caer-nieve`, `deslizar-trineo`, `vaiven-trineo`) sin bucles JavaScript, y soporte completo para `@media (prefers-reduced-motion: reduce)`.
+- **Guirnalda superior fija:** arcos SVG de ramas de pino en dos tonos (`#145334` / `#267a4e`) con bayas rojas y lazos dorados/rojos distribuidos a lo ancho de la pantalla (`fixed inset-x-0 top-0 z-20 pointer-events-none`).
+- **Luces multicolores que prenden y apagan:** 23 bombillas navideñas (rojo, dorado, verde, azul celeste, magenta y naranja) con casquillos metálicos e iluminación por fases alternadas (`luz-navidena-a`, `luz-navidena-b`, `luz-navidena-c`) que encienden su halo luminoso y se atenúan de forma rítmica.
+
+### Fondo navideño animado, nieve grande y trineo con sonido (`src/components/FondoNavideno.tsx` y `src/lib/sonidoTrineo.ts`)
+
+- **Paisaje polar:** luna llena luminosa, 12 estrellas titilantes (`.estrella-cielo`) y horizonte inferior de colinas nevadas con pinos del Polo Norte.
+- **Copos de nieve más grandes:** 18 copos deterministas en escritorio (11 visibles en móviles; los marcados con `soloEscritorio` usan `hidden sm:block`) con tamaños de `15 px` a `36 px`, alternando cristales SVG de seis puntas y esferas luminosas con deriva lateral y rotación por GPU (`caer-nieve-grande`).
+- **Trineo más realista y grande con entrada y sonido al iniciar:**
+  - Ilustración SVG detallada (`TrineoDetallado`) de un trineo rojo y dorado con patines ornamentales, farolito frontal, saco desbordado de regalos, Papá Noel con riendas y un equipo de 4 renos al galope encabezados por Rodolfo con su nariz brillante.
+  - Al iniciar la página, el trineo cruza en primer plano a gran tamaño (`faseTrineo === "entrada"`, `.trineo-entrada`, `z-30`) mientras `reproducirSonidoTrineo()` sintetiza con **Web Audio API** cascabeles rítmicos al galope, ráfaga de viento polar y campanillas mágicas sin depender de archivos de audio externos.
+  - Si el navegador bloquea la reproducción automática inicial, se desbloquea en la primera interacción del usuario y se ofrece un botón flotante inferior izquierdo (*"🔔 Activar sonido del trineo"* / *"🛷 Pasar trineo"* para repetir el vuelo con sonido cuando se desee).
+  - Al finalizar la pasada inicial, el trineo pasa a `faseTrineo === "fondo"` y queda ubicado suavemente en la parte superior derecha del cielo nocturno (`z-0`, `.trineo-fondo-reposo` y `.trineo-vaiven`).
+- **Rendimiento y accesibilidad:** animaciones CSS por GPU mediante `transform` y `opacity`, y soporte completo para `@media (prefers-reduced-motion: reduce)` (desactiva nieve/oscilaciones, deja las luces encendidas y ubica el trineo directamente en el fondo).
+
+### Saludo dinámico de Código Facilito (`src/components/CodigoFacilitoNavideno.tsx`)
+
+- **Ubicación destacada:** integrado en el encabezado principal (`src/app/page.tsx`) mediante una tarjeta festiva translúcida con borde dorado.
+- **Logo navideño con movimiento de saludo:** muestra la imagen oficial navideña (`public/images/codigo-facilito-navidad.png`) animada con balanceo amigable (`.animacion-saludo-logo`) y un ícono de mano saludando (`.animacion-mano-saludo`).
+- **Texto dinámico:** despliega **"¡Gracias Código Facilito!!"** con degradado animado (`.texto-gracias-dinamico`) acompañado de mensajes navideños rotativos cada 3,6 segundos (y cambio interactivo al hacer clic o tocar la tarjeta).
 
 ---
 
@@ -75,22 +90,27 @@ La interfaz se organiza en un diseño responsivo de dos paneles (`src/app/page.t
 ```text
 correspondencia-santa/
 ├── public/
-│   └── favicon.svg                 # Ícono SVG del sello postal del Polo Norte
+│   ├── images/
+│   │   └── codigo-facilito-navidad.png # Logo navideño de Código Facilito
+│   └── favicon.svg                     # Ícono SVG del sello postal del Polo Norte
 ├── src/
 │   ├── app/
 │   │   ├── api/
 │   │   │   └── carta/
-│   │   │       └── route.ts        # Endpoints dinámicos GET y POST /api/carta
-│   │   ├── globals.css             # Paleta navideña, papel antiguo, sello postal y animaciones CSS
-│   │   ├── layout.tsx              # Layout raíz en español (lang="es") y metadatos
-│   │   └── page.tsx                # Página principal con fondo animado y dos paneles
+│   │   │       └── route.ts            # Endpoints dinámicos GET y POST /api/carta
+│   │   ├── globals.css                 # Fondo navideño nocturno, guirnaldas, nieve, trineo y animaciones CSS
+│   │   ├── layout.tsx                  # Layout raíz en español (lang="es") y metadatos
+│   │   └── page.tsx                    # Página principal con guirnaldas, saludo a Código Facilito y dos paneles
 │   ├── components/
-│   │   ├── BuzonPostal.tsx         # Panel derecho con postal troquelada y cartas recientes
-│   │   ├── FondoNavideno.tsx       # Fondo fijo con nieve cayendo y trineo de Papá Noel
-│   │   └── FormularioCarta.tsx     # Panel izquierdo con formulario, chips y validaciones
+│   │   ├── BuzonPostal.tsx             # Panel derecho con postal troquelada y cartas recientes
+│   │   ├── CodigoFacilitoNavideno.tsx  # Tarjeta con logo animado de saludo y "¡Gracias Código Facilito!!" dinámico
+│   │   ├── FondoNavideno.tsx           # Fondo nocturno, copos grandes y trineo con entrada, sonido y reposo al fondo
+│   │   ├── FormularioCarta.tsx         # Panel izquierdo con formulario, chips y validaciones
+│   │   └── GuirnaldaLuces.tsx          # Guirnaldas superiores de pino con luces multicolores intermitentes
 │   └── lib/
-│       ├── almacenCartas.ts        # Almacén en memoria del servidor (límite: 50 cartas)
-│       └── santa.ts                # Tipos, constante de límite y plantillas de Papá Noel
+│       ├── almacenCartas.ts            # Almacén en memoria del servidor (límite: 50 cartas)
+│       ├── santa.ts                    # Tipos, constante de límite y plantillas de Papá Noel
+│       └── sonidoTrineo.ts             # Síntesis de sonido del trineo (cascabeles, viento y campanillas) con Web Audio API
 ├── .dockerignore                   # Exclusiones al construir la imagen Docker
 ├── .eslintrc.json                  # Configuración de ESLint (next/core-web-vitals)
 ├── .gcloudignore                   # Exclusiones al subir código fuente a Google Cloud
@@ -170,13 +190,14 @@ gcloud run deploy correspondencia-santa \
    - Se utilizó `globalThis` para evitar perder las cartas durante recargas en caliente (*HMR*) en desarrollo local, sin requerir configurar una base de datos en esta etapa inicial.
    - Tanto `GET` como `POST` en `src/app/api/carta/route.ts` declaran `export const dynamic = "force-dynamic"` y `Cache-Control: no-store` en `GET` para asegurar lecturas frescas de la memoria del proceso.
 
-3. **Estética navideña ligera con CSS puro y respaldo local de tipografías:**
-   - La paleta navideña, la textura de papel antiguo, el borde troquelado tipo sello postal (`.borde-sello-postal`) y las animaciones por GPU se resuelven íntegramente con Tailwind CSS v4, CSS personalizado y gráficos SVG propios (`public/favicon.svg`, `EstampillaPoloNorte` y el trineo de `FondoNavideno`), evitando librerías pesadas en el cliente.
+3. **Estética navideña nocturna, audio sintetizado y gráficos vectoriales propios:**
+   - El cielo nocturno navideño, las guirnaldas con luces que prenden y apagan (`GuirnaldaLuces`), los copos de nieve grandes, el trineo detallado de 4 renos (`FondoNavideno`), el borde troquelado tipo sello postal (`.borde-sello-postal`) y la tarjeta de saludo a Código Facilito (`CodigoFacilitoNavideno`) se implementan con Tailwind CSS v4, animaciones CSS por GPU, gráficos SVG propios y la imagen estática local `public/images/codigo-facilito-navidad.png` (`unoptimized` en `next/image` para compatibilidad directa con `output: "standalone"`).
+   - El sonido del trineo (`src/lib/sonidoTrineo.ts`) se sintetiza en tiempo real mediante **Web Audio API** (cascabeles metálicos, ráfaga de viento polar y campanillas), evitando archivos multimedia pesados y respetando las políticas de reproducción automática de los navegadores mediante desbloqueo en interacción y botón flotante de activación/repetición.
    - Las tipografías manuscritas (*Caveat* y *Dancing Script*) se declaran en `src/app/globals.css` con respaldo directo a fuentes cursivas del sistema para mantener la legibilidad incluso sin conexión externa y evitar advertencias de compilación/lint.
 
 4. **Rendimiento móvil y accesibilidad visual:**
-   - La nieve y el trineo operan sobre una capa fija trasera (`z-0`, `pointer-events-none`) usando solo `transform: translate3d(...)`, con menor cantidad de copos en pantallas pequeñas y desactivación/pausa automática bajo `prefers-reduced-motion: reduce`.
-   - Los paneles de lectura y escritura utilizan fondos crema pergamino opacos (`#fcf6e8`) y tintas de alto contraste (`#231710`, `#523e30`, `#9e1b24`, `#164e32`).
+   - La nieve grande, el paisaje polar y el trineo en reposo operan sobre una capa fija trasera (`z-0`, `pointer-events-none`), mientras las guirnaldas superiores (`z-20`, `pointer-events-none`) no interceptan clics; todo se anima mediante `transform` y `opacity`, con menor cantidad de copos en pantallas pequeñas y desactivación/pausa automática bajo `prefers-reduced-motion: reduce`.
+   - Los paneles de lectura y escritura utilizan fondos crema pergamino opacos (`#fcf6e8`) y tintas de alto contraste (`#231710`, `#523e30`, `#9e1b24`, `#164e32`) que resaltan sobre el cielo oscuro.
 
 5. **Empaquetado `standalone` para Cloud Run:**
    - Se configuró `output: "standalone"` y un `Dockerfile` multi-etapa para reducir el tamaño final de la imagen y arrancar directamente con `node server.js` en el puerto `8080`.

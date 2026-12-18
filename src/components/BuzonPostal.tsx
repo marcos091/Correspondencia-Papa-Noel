@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { ModalVideoSanta } from "@/components/ModalVideoSanta";
 import type { RegistroCarta } from "@/lib/santa";
 
 export type PestanaBuzon = "postal" | "recientes";
@@ -197,6 +199,7 @@ export function BuzonPostal({
   cargandoRecientes,
   onSeleccionarCarta,
 }: BuzonPostalProps) {
+  const [mostrarVideo, setMostrarVideo] = useState(false);
   const contenidoPostal = postalActual
     ? separarCuerpoYFirma(postalActual.respuesta)
     : null;
@@ -204,7 +207,7 @@ export function BuzonPostal({
   return (
     <section
       aria-label="Buzón postal navideño"
-      className="flex flex-col rounded-3xl border-2 border-[#c8963e]/45 bg-[#fcf6e8] p-5 shadow-[0_12px_30px_-12px_rgba(74,47,18,0.22),inset_0_0_28px_rgba(180,132,64,0.08)] sm:p-8"
+      className="flex flex-col rounded-3xl border-2 border-[#ffd86b]/55 bg-[#fcf6e8] p-5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55),inset_0_0_28px_rgba(180,132,64,0.08)] sm:p-8"
     >
       {/* Barra de pestañas del buzón */}
       <div
@@ -270,10 +273,11 @@ export function BuzonPostal({
               </p>
             </div>
           ) : postalActual && contenidoPostal ? (
-            <article
-              aria-live="polite"
-              className="borde-sello-postal flex flex-1 flex-col"
-            >
+            <div className="flex flex-1 flex-col gap-4">
+              <article
+                aria-live="polite"
+                className="borde-sello-postal flex flex-1 flex-col"
+              >
               <div className="borde-correo-aereo flex flex-1 flex-col rounded-sm p-1.5">
                 <div className="papel-postal-lineado flex flex-1 flex-col justify-between border border-[#c8963e]/50 p-4 sm:p-7">
                   <div>
@@ -339,6 +343,24 @@ export function BuzonPostal({
                 </div>
               </div>
             </article>
+
+              {/* Botón al final de la postal para abrir el video con voz de Papá Noel */}
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => setMostrarVideo(true)}
+                  className="group inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#d4a843]/80 bg-gradient-to-r from-[#9e1b24] via-[#8b1620] to-[#164e32] px-6 py-3.5 text-base font-bold text-[#fff9ec] shadow-[0_10px_24px_-8px_rgba(122,17,25,0.65)] transition hover:scale-[1.01] hover:border-[#ffd86b] hover:shadow-[0_14px_28px_-8px_rgba(122,17,25,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e1b24] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fcf6e8]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ffd86b]/70 bg-[#fff9ec]/15 text-sm text-[#ffd86b] transition group-hover:scale-110"
+                  >
+                    ▶
+                  </span>
+                  <span>Ver mensaje de Papá Noel</span>
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#c8963e]/65 bg-[#f7ecd4]/80 px-6 py-14 text-center">
               <div
@@ -419,6 +441,12 @@ export function BuzonPostal({
             </ul>
           )}
         </div>
+      )}
+      {mostrarVideo && postalActual && (
+        <ModalVideoSanta
+          postal={postalActual}
+          onCerrar={() => setMostrarVideo(false)}
+        />
       )}
     </section>
   );

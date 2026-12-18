@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BuzonPostal, type PestanaBuzon } from "@/components/BuzonPostal";
+import { CodigoFacilitoNavideno } from "@/components/CodigoFacilitoNavideno";
 import { FondoNavideno } from "@/components/FondoNavideno";
 import { FormularioCarta } from "@/components/FormularioCarta";
+import { GuirnaldaLuces } from "@/components/GuirnaldaLuces";
 import type { RegistroCarta } from "@/lib/santa";
 
 interface RespuestaPostCarta {
@@ -106,27 +108,30 @@ export default function PaginaPrincipal() {
   return (
     <div className="relative min-h-screen overflow-x-clip">
       <FondoNavideno />
+      <GuirnaldaLuces />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-16 pb-12 sm:px-6 sm:pt-24 sm:pb-14 lg:px-8">
         {/* Encabezado principal */}
         <header className="mb-8 text-center sm:mb-10">
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#c8963e]/60 bg-[#fcf6e8]/95 px-4 py-1 text-xs font-bold tracking-wider text-[#9e1b24] uppercase shadow-xs">
-            <span aria-hidden="true" className="text-[#b47b16]">
+          <p className="inline-flex items-center gap-2 rounded-full border border-[#ffd86b]/55 bg-[#9e1b24]/90 px-4 py-1 text-xs font-bold tracking-wider text-[#fff9ec] uppercase shadow-md backdrop-blur-xs">
+            <span aria-hidden="true" className="text-[#ffd86b]">
               ★
             </span>{" "}
             Oficina Postal del Polo Norte{" "}
-            <span aria-hidden="true" className="text-[#b47b16]">
+            <span aria-hidden="true" className="text-[#ffd86b]">
               ★
             </span>
           </p>
-          <h1 className="fuente-postal mt-4 text-3xl font-bold tracking-tight text-[#231710] drop-shadow-[0_1px_0_rgba(255,252,244,0.85)] sm:text-5xl">
+          <h1 className="fuente-postal mt-4 text-3xl font-bold tracking-tight text-[#fff9ec] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)] sm:text-5xl">
             La Correspondencia de{" "}
-            <span className="text-[#9e1b24]">Papá Noel</span>
+            <span className="text-[#ffd86b]">Papá Noel</span>
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl rounded-2xl bg-[#f7ecd4]/70 px-4 py-1.5 text-base leading-relaxed font-medium text-[#463326]">
+          <p className="mx-auto mt-3 max-w-2xl rounded-2xl border border-[#ffd86b]/20 bg-[#071c22]/65 px-4 py-2 text-base leading-relaxed font-medium text-[#f5ebd6] shadow-sm backdrop-blur-xs">
             Enviá tus deseos navideños directo al taller de los elfos y recibí
             al instante una postal oficial firmada por Papá Noel.
           </p>
+
+          <CodigoFacilitoNavideno />
         </header>
 
         {/* Diseño principal en dos paneles */}
