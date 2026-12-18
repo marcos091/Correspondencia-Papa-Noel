@@ -6,6 +6,7 @@ import {
   type RegistroCarta,
 } from "@/lib/santa";
 
+import { generarRespuestaConGemini } from "@/lib/gemini";
 // Asegura ejecución dinámica en cada solicitud para leer/escribir la memoria del servidor
 export const dynamic = "force-dynamic";
 
@@ -92,9 +93,9 @@ export async function POST(request: Request) {
   }
 
   const { nombre, ciudad, carta } = validacion.datos;
-  const respuesta = await Promise.resolve(
-    generarRespuesta({ nombre, ciudad, carta })
-  );
+  const respuesta =
+    (await generarRespuestaConGemini({ nombre, ciudad, carta })) ??
+    generarRespuesta({ nombre, ciudad, carta });
 
   const registro: RegistroCarta = {
     id: crypto.randomUUID(),
