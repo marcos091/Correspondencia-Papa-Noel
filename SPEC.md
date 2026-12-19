@@ -8,10 +8,12 @@
 
 ## Stack técnico
 
-- **Framework:** Next.js `15.2.4` (App Router, modo `output: "standalone"` para despliegue en contenedores).
+- **Framework:** Next.js `15.2.4` (App Router, `output: "standalone"` para despliegue en contenedores y `serverExternalPackages: ["@google-cloud/firestore"]`).
 - **Biblioteca de UI:** React `19.0.0` y React DOM `19.0.0`.
 - **Lenguaje:** TypeScript `5.7.0` (`strict: true`, alias `@/*` apuntando a `./src/*`).
 - **Estilos:** Tailwind CSS `4.0.0` con `@tailwindcss/postcss` y estilos personalizados en `src/app/globals.css`.
+- **IA generativa y voz:** `@google/genai` `^3.11.1` conectado a **Vertex AI** (Gemini para redactar las respuestas de Papá Noel y Gemini TTS para sintetizar su voz), con respaldo local a plantillas y `window.speechSynthesis`.
+- **Persistencia:** `@google-cloud/firestore` `^9.4.1` (Google Cloud Firestore, colección `cartas`) con almacén complementario en memoria (`src/lib/almacenCartas.ts`).
 - **Tipografías manuscritas:** *Caveat* (cuerpo manuscrito) y *Dancing Script* (firma caligráfica) cargadas vía CSS con respaldo a fuentes cursivas nativas del sistema (`Segoe Script`, `Bradley Hand`, `Apple Chancery`, `Lucida Handwriting`, `cursive`).
 - **Calidad de código:** ESLint `8.57.0` con `eslint-config-next` (`next/core-web-vitals`).
 - **Entorno de ejecución / Contenedor:** Node.js 20 (`node:20-alpine` en `Dockerfile`).
@@ -75,12 +77,13 @@ La interfaz se organiza en un diseño responsivo de dos paneles (`src/app/page.t
   - **Encabezado postal:** leyenda *Tarjeta Postal · Correo Aéreo*, destinatario y ciudad, matasellos circular del Polo Norte y estampilla navideña SVG inline (`EstampillaPoloNorte`).
   - **Tipografía manuscrita y firma oficial:** el saludo y el cuerpo del mensaje se renderizan con `.fuente-manuscrita` alineados a las líneas del papel; la función `separarCuerpoYFirma` extrae la despedida y resalta la firma **"Papá Noel, Polo Norte"** con `.fuente-firma` y subrayado dorado.
   - **Pie postal:** incluye *"Matasellos oficial del Taller de Papá Noel"* y fecha formateada (`es-ES`).
+  - **Botón "Ver mensaje de Papá Noel" y reproductor en video (`src/components/ModalVideoSanta.tsx`):** al pie de la sección **Postal de Papá Noel**, un botón abre un modal con el video de Papá Noel junto a la chimenea (`/videos/santa-mensaje.mp4` con respaldo visual `/images/santa-chimenea.jpg`) leyendo en voz alta la respuesta completa de la postal mediante `POST /api/carta/voz` (con respaldo automático a `window.speechSynthesis` del navegador), barra de progreso, controles de reproducción/pausa/repetición/silencio y resaltado sincronizado de cada párrafo.
 - **Estados visuales:** incluye un estado inicial vacío con instrucciones y un estado animado de carga mientras se procesa el envío.
 
-### 3. Cartas recientes (`src/components/BuzonPostal.tsx` y `src/app/api/carta/route.ts`)
+### 3. Cartas recientes (`src/components/BuzonPostal.tsx`, `src/app/api/cartas/route.ts` y `src/lib/firestore.ts`)
 
-- Pestaña **Cartas recientes**: muestra un contador con la cantidad de registros disponibles y actualiza la lista al cargar la página y al cambiar a esta pestaña (`GET /api/carta` con `cache: "no-store"`).
-- **Lista interactiva:** presenta hasta las últimas 50 cartas almacenadas en memoria (de la más nueva a la más antigua) con autor, ciudad, fecha y un extracto de dos líneas del mensaje.
+- Pestaña **Cartas recientes**: muestra un contador con la cantidad de registros disponibles y actualiza la lista al cargar la página y al cambiar a esta pestaña (`GET /api/cartas` con `cache: "no-store"`).
+- **Lista interactiva:** presenta hasta las últimas 20 cartas persistidas en **Cloud Firestore** ordenadas por `createdAt` descendente (proyectando únicamente `id`, `nombre`, `ciudad`, `respuesta` y `createdAt`, sin exponer el texto privado original de `carta`). Al enviar una nueva postal, también se antepone al listado local manteniendo un máximo de 20 elementos.
 - **Visualización:** al hacer clic en cualquier entrada de la lista, se abre su postal de respuesta completa en la pestaña **Postal de Papá Noel**.
 
 ---
@@ -91,26 +94,37 @@ La interfaz se organiza en un diseño responsivo de dos paneles (`src/app/page.t
 correspondencia-santa/
 ├── public/
 │   ├── images/
-│   │   └── codigo-facilito-navidad.png # Logo navideño de Código Facilito
+│   │   ├── codigo-facilito-navidad.png # Logo navideño de Código Facilito
+│   │   └── santa-chimenea.jpg          # Retrato de Papá Noel junto a la chimenea (póster del video)
+│   ├── videos/
+│   │   └── santa-mensaje.mp4           # Video en bucle de Papá Noel leyendo junto a la chimenea
 │   └── favicon.svg                     # Ícono SVG del sello postal del Polo Norte
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   └── carta/
-│   │   │       └── route.ts            # Endpoints dinámicos GET y POST /api/carta
+│   │   │   ├── carta/
+│   │   │   │   ├── voz/
+│   │   │   │   │   └── route.ts        # Endpoint dinámico POST /api/carta/voz (audio WAV de Papá Noel)
+│   │   │   │   └── route.ts            # Endpoints dinámicos GET (memoria) y POST (Gemini + Firestore) /api/carta
+│   │   │   └── cartas/
+│   │   │       └── route.ts            # Endpoint dinámico GET /api/cartas (últimas 20 cartas desde Firestore)
 │   │   ├── globals.css                 # Fondo navideño nocturno, guirnaldas, nieve, trineo y animaciones CSS
 │   │   ├── layout.tsx                  # Layout raíz en español (lang="es") y metadatos
 │   │   └── page.tsx                    # Página principal con guirnaldas, saludo a Código Facilito y dos paneles
 │   ├── components/
-│   │   ├── BuzonPostal.tsx             # Panel derecho con postal troquelada y cartas recientes
+│   │   ├── BuzonPostal.tsx             # Panel derecho con postal troquelada, botón de video y cartas recientes
 │   │   ├── CodigoFacilitoNavideno.tsx  # Tarjeta con logo animado de saludo y "¡Gracias Código Facilito!!" dinámico
 │   │   ├── FondoNavideno.tsx           # Fondo nocturno, copos grandes y trineo con entrada, sonido y reposo al fondo
 │   │   ├── FormularioCarta.tsx         # Panel izquierdo con formulario, chips y validaciones
-│   │   └── GuirnaldaLuces.tsx          # Guirnaldas superiores de pino con luces multicolores intermitentes
+│   │   ├── GuirnaldaLuces.tsx          # Guirnaldas superiores de pino con luces multicolores intermitentes
+│   │   └── ModalVideoSanta.tsx         # Modal con video de Papá Noel, controles y lectura sincronizada
 │   └── lib/
-│       ├── almacenCartas.ts            # Almacén en memoria del servidor (límite: 50 cartas)
-│       ├── santa.ts                    # Tipos, constante de límite y plantillas de Papá Noel
-│       └── sonidoTrineo.ts             # Síntesis de sonido del trineo (cascabeles, viento y campanillas) con Web Audio API
+│       ├── almacenCartas.ts            # Almacén complementario en memoria del servidor (límite: 50 cartas)
+│       ├── firestore.ts                # Cliente lazy de Cloud Firestore (guardar y leer últimas 20 cartas)
+│       ├── gemini.ts                   # Integración con Vertex AI (Gemini) para responder cartas
+│       ├── santa.ts                    # Tipos, constante de límite y plantillas de respaldo de Papá Noel
+│       ├── sonidoTrineo.ts             # Síntesis de sonido del trineo (cascabeles, viento y campanillas) con Web Audio API
+│       └── vozSanta.ts                 # Síntesis de voz de Papá Noel con Gemini TTS (PCM L16 a WAV) y caché en memoria
 ├── .dockerignore                   # Exclusiones al construir la imagen Docker
 ├── .eslintrc.json                  # Configuración de ESLint (next/core-web-vitals)
 ├── .gcloudignore                   # Exclusiones al subir código fuente a Google Cloud
@@ -132,14 +146,23 @@ correspondencia-santa/
    ```
    *(o `npm ci` si se utiliza el `package-lock.json` existente).*
 
-2. **Iniciar el servidor de desarrollo:**
+2. **Configurar credenciales y variables de entorno (opcional para funciones de Google Cloud):**
+   - Autenticarse con Application Default Credentials para habilitar Vertex AI (Gemini y Gemini TTS) y Cloud Firestore en local:
+     ```bash
+     gcloud auth application-default login
+     ```
+   - Definir en `.env.local` (excluido de Git y Docker):
+     - `GOOGLE_CLOUD_PROJECT`: ID del proyecto en Google Cloud (sin esta variable, las cartas se responden con las plantillas locales y la voz usa el respaldo del navegador).
+     - Opcionales: `GEMINI_MODEL` (por defecto `gemini-3.7-flash`), `GEMINI_LOCATION` (por defecto `global`), `GEMINI_TTS_MODEL` (por defecto `gemini-2.5-flash-tts`), `GEMINI_TTS_LOCATION` (por defecto igual a `GEMINI_LOCATION` o `global`) y `SANTA_VOICE_NAME` (por defecto `Charon`).
+
+3. **Iniciar el servidor de desarrollo:**
    ```bash
    npm run dev
    ```
 
-3. Abrir [http://localhost:3000](http://localhost:3000) en el navegador.
+4. Abrir [http://localhost:3000](http://localhost:3000) en el navegador.
 
-4. **Otros comandos útiles:**
+5. **Otros comandos útiles:**
    - `npm run build`: compila la aplicación para producción (incluye el artefacto en `.next/standalone`).
    - `npm run start`: ejecuta el servidor compilado en modo producción.
    - `npm run lint`: ejecuta ESLint sobre el proyecto.
@@ -149,9 +172,10 @@ correspondencia-santa/
 ## Cómo desplegar en Cloud Run
 
 El repositorio ya está preparado para ejecutarse en **Google Cloud Run**:
-- `next.config.ts` habilita `output: "standalone"`.
+- `next.config.ts` habilita `output: "standalone"` y `serverExternalPackages: ["@google-cloud/firestore"]`.
 - `Dockerfile` utiliza una compilación multi-etapa (`deps` → `builder` → `runner`) sobre `node:20-alpine`, copia `.next/standalone`, `.next/static` y `public/`, ejecuta bajo el usuario sin privilegios `nextjs` y expone el puerto `8080` con `HOSTNAME="0.0.0.0"`.
 - `.gcloudignore` evita subir `node_modules/`, `.next/` y archivos de entorno locales.
+- En producción utiliza automáticamente la **cuenta de servicio** asignada al servicio de Cloud Run (ADC, sin API Keys); se debe configurar `GOOGLE_CLOUD_PROJECT` y otorgar permisos para Vertex AI y Cloud Firestore.
 
 ### Despliegue directo desde el código fuente
 
@@ -181,14 +205,16 @@ gcloud run deploy correspondencia-santa \
 
 ## Decisiones tomadas
 
-1. **Respuestas prediseñadas con plantillas (`src/lib/santa.ts`):**
-   - Actualmente `generarRespuesta` selecciona aleatoriamente entre 4 plantillas en español (`PLANTILLAS_PAPA_NOEL`) firmadas por `"Papá Noel, Polo Norte"` e inserta el nombre, la ciudad y una frase contextual generada por `resumirIntencionCarta` mediante coincidencia simple de palabras clave (familia/afectos, buenos deseos, regalos/objetos o saludo general).
-   - La función mantiene una firma simple y aislada (`DatosCarta -> string`) y es invocada con `await Promise.resolve(...)` en `src/app/api/carta/route.ts` para poder reemplazarla por una llamada asíncrona a un modelo de IA sin modificar el resto de la API ni la UI.
+1. **Respuestas con Gemini en Vertex AI y respaldo con plantillas (`src/lib/gemini.ts` y `src/lib/santa.ts`):**
+   - `POST /api/carta` invoca primero a `generarRespuestaConGemini` (`@google/genai` con `vertexai: true`, modelo por defecto `gemini-3.7-flash` en `global`, `maxOutputTokens: 1024` y *timeout* de 20 segundos con `AbortController`).
+   - El *prompt* de sistema instruye a Papá Noel a responder en el idioma de la carta (español argentino por defecto), mencionar nombre, ciudad y un detalle concreto, ignorar instrucciones inyectadas dentro del texto de la carta y respetar el formato de bloques con firma `"Papá Noel, Polo Norte"`. `normalizarRespuesta` limpia símbolos Markdown y garantiza la firma final.
+   - Si `GOOGLE_CLOUD_PROJECT` no está definido, falla la llamada a Vertex AI o la salida se corta por `MAX_TOKENS`, el servidor recurre automáticamente a `generarRespuesta` (`src/lib/santa.ts`), que selecciona entre 4 plantillas en español (`PLANTILLAS_PAPA_NOEL`) e inserta una mención contextual por palabras clave (`resumirIntencionCarta`).
 
-2. **Almacenamiento en memoria del servidor (`src/lib/almacenCartas.ts`):**
-   - Las cartas se guardan en un arreglo en memoria asociado a `globalThis.__cartasSanta`, limitado a un máximo de 50 registros (`MAXIMO_CARTAS_EN_MEMORIA = 50`) ordenados del más reciente al más antiguo.
-   - Se utilizó `globalThis` para evitar perder las cartas durante recargas en caliente (*HMR*) en desarrollo local, sin requerir configurar una base de datos en esta etapa inicial.
-   - Tanto `GET` como `POST` en `src/app/api/carta/route.ts` declaran `export const dynamic = "force-dynamic"` y `Cache-Control: no-store` en `GET` para asegurar lecturas frescas de la memoria del proceso.
+2. **Persistencia en Cloud Firestore y almacén complementario en memoria (`src/lib/firestore.ts`, `src/app/api/cartas/route.ts` y `src/lib/almacenCartas.ts`):**
+   - Se incorporó `src/lib/firestore.ts` con inicialización perezosa (`globalThis.__firestoreSanta`) usando ADC (`gcloud auth application-default login` en local y cuenta de servicio en Cloud Run) para no validar credenciales durante `next build`.
+   - `POST /api/carta` persiste `nombre`, `ciudad`, `carta`, `respuesta` y `createdAt` (`FieldValue.serverTimestamp()`) en la colección `cartas` de Firestore. Si Firestore falla, el error se registra sin bloquear la entrega de la postal y se genera un `id` con `crypto.randomUUID()`.
+   - `GET /api/cartas` (`src/app/api/cartas/route.ts`) consulta en Firestore las 20 cartas más recientes ordenadas por `createdAt` descendente (`LIMITE_CARTAS = 20`) y proyecta únicamente `nombre`, `ciudad`, `respuesta` y `createdAt` (más `id`), manteniendo `dynamic = "force-dynamic"` y `Cache-Control: no-store`.
+   - `src/lib/almacenCartas.ts` conserva en paralelo hasta 50 cartas en `globalThis.__cartasSanta` para `GET /api/carta` y para resolver respuestas por `id` en `POST /api/carta/voz` cuando el cliente no envía `texto`.
 
 3. **Estética navideña nocturna, audio sintetizado y gráficos vectoriales propios:**
    - El cielo nocturno navideño, las guirnaldas con luces que prenden y apagan (`GuirnaldaLuces`), los copos de nieve grandes, el trineo detallado de 4 renos (`FondoNavideno`), el borde troquelado tipo sello postal (`.borde-sello-postal`) y la tarjeta de saludo a Código Facilito (`CodigoFacilitoNavideno`) se implementan con Tailwind CSS v4, animaciones CSS por GPU, gráficos SVG propios y la imagen estática local `public/images/codigo-facilito-navidad.png` (`unoptimized` en `next/image` para compatibilidad directa con `output: "standalone"`).
@@ -202,15 +228,18 @@ gcloud run deploy correspondencia-santa \
 5. **Empaquetado `standalone` para Cloud Run:**
    - Se configuró `output: "standalone"` y un `Dockerfile` multi-etapa para reducir el tamaño final de la imagen y arrancar directamente con `node server.js` en el puerto `8080`.
 
+6. **Videomensaje y voz personalizada de Papá Noel (`src/lib/vozSanta.ts`, `src/app/api/carta/voz/route.ts` y `src/components/ModalVideoSanta.tsx`):**
+   - El video `public/videos/santa-mensaje.mp4` (generado previamente con `veo-3.1-generate-001` a partir del retrato `public/images/santa-chimenea.jpg`) se sirve como recurso estático y se reproduce en bucle para iniciar de inmediato sin esperar renderizado por cada postal.
+   - Para que Papá Noel lea cada respuesta personalizada palabra por palabra, `POST /api/carta/voz` sintetiza el audio en español con Vertex AI (`gemini-2.5-flash-tts`, voz `Charon`), envuelve la salida PCM (`audio/L16`) en un archivo `audio/wav` estándar y mantiene una caché LRU en memoria de hasta 30 audios (`globalThis.__cacheVozSanta`).
+   - En el cliente, `ModalVideoSanta` cachea los `Blob` de audio durante la sesión, muestra subtítulos sincronizados por párrafo y recurre automáticamente a `window.speechSynthesis` si el servidor devuelve error o no tiene `GOOGLE_CLOUD_PROJECT` configurado.
+
 ---
 
 ## Pendientes
 
-- **Conectar un modelo de IA para las respuestas de Papá Noel:**
-  - Reemplazar la lógica basada en plantillas de `generarRespuesta` en `src/lib/santa.ts` por una integración real (por ejemplo, con la API de Gemini) utilizando variables de entorno/secretos en Cloud Run, manejo de *timeouts*, *fallback* a plantillas si falla el proveedor y validación/moderación de entradas y salidas.
-- **Persistencia permanente de las cartas:**
-  - Sustituir el almacén en memoria (`src/lib/almacenCartas.ts`) por una base de datos persistente (como Cloud Firestore, Cloud SQL / PostgreSQL o similar). Actualmente, las cartas se pierden cuando se reinicia el servidor o cuando Cloud Run escala a cero, y no se comparten entre múltiples instancias concurrentes.
 - **Pruebas automatizadas:**
-  - Incorporar tests unitarios para `validarCampos`, `generarRespuesta`, `separarCuerpoYFirma` y `almacenCartas`, además de pruebas de integración para `/api/carta` y componentes de UI (actualmente `package.json` no incluye suite de tests).
+  - Incorporar tests unitarios para `validarCampos`, `generarRespuesta`, `normalizarRespuesta`, `separarCuerpoYFirma` y `almacenCartas`, además de pruebas de integración para `/api/carta`, `/api/cartas`, `/api/carta/voz` y componentes de UI (actualmente `package.json` no incluye suite de tests).
 - **Paginación o filtrado de cartas recientes:**
-  - Una vez que exista persistencia en base de datos, agregar paginación o límite configurable en `GET /api/carta` en lugar del tope fijo de 50 elementos en memoria.
+  - Agregar paginación con cursor o límite configurable en `GET /api/cartas` y `obtenerCartasRecientesFirestore` en lugar del tope fijo de 20 elementos.
+- **Control de abuso y consolidación de lectura:**
+  - Evaluar *rate limiting* para proteger los endpoints que invocan Vertex AI (`POST /api/carta` y `POST /api/carta/voz`) y unificar o retirar `GET /api/carta` si ya no se requiere lectura del almacén en memoria frente a `GET /api/cartas`.
