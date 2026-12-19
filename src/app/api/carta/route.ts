@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardarCarta, obtenerCartasRecientes } from "@/lib/almacenCartas";
+import { guardarCartaEnFirestore } from "@/lib/firestore";
 import {
   generarRespuesta,
   LIMITE_CARACTERES_CARTA,
@@ -97,13 +98,26 @@ export async function POST(request: Request) {
     (await generarRespuestaConGemini({ nombre, ciudad, carta })) ??
     generarRespuesta({ nombre, ciudad, carta });
 
+  let idCarta: string = crypto.randomUUID();
+  try {
+    idCarta = await guardarCartaEnFirestore({
+      nombre,
+      ciudad,
+      carta,
+      respuesta,
+    });
+  } catch (error) {
+    // No bloqueamos la respuesta de Papá Noel si falla la persistencia en Firestore
+    console.error("Error al guardar la carta en Firestore:", error);
+  }
+
   const registro: RegistroCarta = {
-    id: crypto.randomUUID(),
+    id: idCarta,
     nombre,
     ciudad,
     carta,
     respuesta,
-    creadaEn: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
   };
 
   guardarCarta(registro);

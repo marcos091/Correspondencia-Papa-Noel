@@ -336,8 +336,8 @@ export function BuzonPostal({
                       </span>
                       Matasellos oficial del Taller de Papá Noel
                     </span>
-                    <time dateTime={postalActual.creadaEn}>
-                      {formatearFecha(postalActual.creadaEn)}
+                    <time dateTime={postalActual.createdAt}>
+                      {formatearFecha(postalActual.createdAt)}
                     </time>
                   </footer>
                 </div>
@@ -420,15 +420,15 @@ export function BuzonPostal({
                           </span>
                         </p>
                         <time
-                          dateTime={item.creadaEn}
+                          dateTime={item.createdAt}
                           className="text-xs font-medium text-[#523e30]"
                         >
-                          {formatearFecha(item.creadaEn)}
+                          {formatearFecha(item.createdAt)}
                         </time>
                       </div>
 
                       <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#3d2b1f]">
-                        “{item.carta}”
+                        “{item.respuesta}”
                       </p>
 
                       <span className="mt-2.5 inline-block text-xs font-bold text-[#9e1b24]">

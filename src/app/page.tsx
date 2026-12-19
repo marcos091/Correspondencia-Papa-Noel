@@ -32,7 +32,7 @@ export default function PaginaPrincipal() {
 
   const cargarCartasRecientes = useCallback(async () => {
     try {
-      const respuesta = await fetch("/api/carta", { cache: "no-store" });
+      const respuesta = await fetch("/api/cartas", { cache: "no-store" });
       if (!respuesta.ok) return;
       const datos = (await respuesta.json()) as RespuestaGetCartas;
       if (Array.isArray(datos.cartas)) {
@@ -78,10 +78,12 @@ export default function PaginaPrincipal() {
       }
 
       setPostalActual(resultado.carta);
-      setCartasRecientes((anteriores) => [
-        resultado.carta as RegistroCarta,
-        ...anteriores.filter((item) => item.id !== resultado.carta?.id),
-      ]);
+      setCartasRecientes((anteriores) =>
+        [
+          resultado.carta as RegistroCarta,
+          ...anteriores.filter((item) => item.id !== resultado.carta?.id),
+        ].slice(0, 20)
+      );
       return true;
     } catch {
       setErrorServidor(

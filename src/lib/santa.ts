@@ -13,12 +13,21 @@ export interface DatosCarta {
 }
 
 /**
+ * Representación pública de una carta procesada y respondida por Papá Noel.
+ */
+export interface CartaReciente {
+  id: string;
+  nombre: string;
+  ciudad: string;
+  respuesta: string;
+  createdAt: string;
+}
+
+/**
  * Registro completo de una carta recibida y su respuesta correspondiente.
  */
-export interface RegistroCarta extends DatosCarta {
-  id: string;
-  respuesta: string;
-  creadaEn: string;
+export interface RegistroCarta extends CartaReciente {
+  carta?: string;
 }
 
 type PlantillaRespuesta = (datos: {
