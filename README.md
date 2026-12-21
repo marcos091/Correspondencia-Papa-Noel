@@ -4,8 +4,9 @@ Aplicación web interactiva ambientada como la **Oficina Postal del Polo Norte**
 
 ## 🌐 Demo en producción
 
-- **Plataforma recomendada (gratuita):** Vercel + Google AI Studio (`GEMINI_API_KEY`) + Neon Postgres (sin tarjeta y sin pausa por inactividad)
-- **Alternativa heredada:** Google Cloud Run + Vertex AI + Cloud Firestore (`https://correspondencia-santa-636387959799.us-central1.run.app`)
+- **URL:** https://correspondencia-papa-noel.vercel.app/
+- **Infraestructura gratuita:** Vercel (Hobby) + Google AI Studio (`GEMINI_API_KEY`) + Neon Postgres (sin tarjeta y sin pausa por inactividad)
+- **Despliegue anterior (referencia):** Google Cloud Run + Vertex AI + Cloud Firestore (`https://correspondencia-santa-636387959799.us-central1.run.app`)
 
 ## ✨ Características
 
