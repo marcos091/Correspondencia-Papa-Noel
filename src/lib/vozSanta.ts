@@ -132,8 +132,9 @@ export async function generarVozSanta(
   const temporizador = setTimeout(() => controlador.abort(), TIEMPO_MAXIMO_VOZ_MS);
 
   try {
+    // Gemini TTS (speechConfig) requiere la API v1beta en Google AI Studio
     const ai = apiKey
-      ? new GoogleGenAI({ apiKey })
+      ? new GoogleGenAI({ apiKey, apiVersion: "v1beta" })
       : new GoogleGenAI({
           vertexai: true,
           project: proyecto,
@@ -179,9 +180,14 @@ export async function generarVozSanta(
     }
 
     const bytesBrutos = Buffer.concat(fragmentos);
+    // Evita duplicar la cabecera WAV si el modelo ya devuelve audio en formato RIFF/WAV
+    const yaEsWav =
+      bytesBrutos.length >= 4 &&
+      bytesBrutos.subarray(0, 4).toString("ascii") === "RIFF";
     const esPcmBruto =
-      /audio\/l16|audio\/pcm/i.test(mimeOriginal) ||
-      !/wav|mpeg|mp3|ogg|webm/i.test(mimeOriginal);
+      !yaEsWav &&
+      (/audio\/l16|audio\/pcm/i.test(mimeOriginal) ||
+        !/wav|mpeg|mp3|ogg|webm/i.test(mimeOriginal));
 
     const resultado: AudioVozSanta = esPcmBruto
       ? {
@@ -193,7 +199,7 @@ export async function generarVozSanta(
         }
       : {
           buffer: bytesBrutos,
-          mimeType: mimeOriginal,
+          mimeType: yaEsWav ? "audio/wav" : mimeOriginal,
         };
 
     guardarEnCache(claveCache, resultado);

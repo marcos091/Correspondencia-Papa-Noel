@@ -14,7 +14,7 @@ import type { DatosCarta } from "./santa";
 // Constantes fáciles de actualizar (también se pueden cambiar con variables de entorno)
 const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
 const GEMINI_LOCATION = process.env.GEMINI_LOCATION ?? "global";
-const TIEMPO_MAXIMO_MS = 20_000;
+const TIEMPO_MAXIMO_MS = 30_000;
 const MAX_TOKENS_SALIDA = 1024;
 
 const PROMPT_SISTEMA_PAPA_NOEL = `

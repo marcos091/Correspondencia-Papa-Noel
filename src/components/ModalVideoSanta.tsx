@@ -706,9 +706,7 @@ export function ModalVideoSanta({ postal, onCerrar }: ModalVideoSantaProps) {
                     <span>
                       {estadoExportacion === "generando"
                         ? "Preparando..."
-                        : videoExportado
-                          ? "Descargar / Compartir"
-                          : "Descargar video"}
+                        : "Descargar / Compartir"}
                     </span>
                   </button>
                 )}
@@ -725,6 +723,14 @@ export function ModalVideoSanta({ postal, onCerrar }: ModalVideoSantaProps) {
 
             {mensajeEstado && (
               <p className="mt-2.5 text-xs text-[#ffd86b]/85">{mensajeEstado}</p>
+            )}
+
+            {estado !== "cargando" && !mostrarBotonDescargar && (
+              <p className="mt-2 text-xs text-[#f5ebd6]/75">
+                {modoAudio !== "ia"
+                  ? "Para descargar o compartir por WhatsApp se necesita la voz de Papá Noel del servidor."
+                  : "Tu navegador actual no admite exportar el video desde la web. Probá abrirlo en Chrome."}
+              </p>
             )}
 
             {/* Progreso de exportación local del video */}
