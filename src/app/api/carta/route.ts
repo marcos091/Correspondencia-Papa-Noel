@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { guardarCarta, obtenerCartasRecientes } from "@/lib/almacenCartas";
 import { guardarCartaEnFirestore } from "@/lib/firestore";
+import { guardarCartaEnNeon, neonConfigurado } from "@/lib/neon";
 import {
   generarRespuesta,
   LIMITE_CARACTERES_CARTA,
@@ -99,16 +100,30 @@ export async function POST(request: Request) {
     generarRespuesta({ nombre, ciudad, carta });
 
   let idCarta: string = crypto.randomUUID();
-  try {
-    idCarta = await guardarCartaEnFirestore({
-      nombre,
-      ciudad,
-      carta,
-      respuesta,
-    });
-  } catch (error) {
-    // No bloqueamos la respuesta de Papá Noel si falla la persistencia en Firestore
-    console.error("Error al guardar la carta en Firestore:", error);
+  if (neonConfigurado()) {
+    try {
+      idCarta = await guardarCartaEnNeon({
+        nombre,
+        ciudad,
+        carta,
+        respuesta,
+      });
+    } catch (error) {
+      // No bloqueamos la respuesta de Papá Noel si falla la persistencia en Neon
+      console.error("Error al guardar la carta en Neon:", error);
+    }
+  } else if (process.env.GOOGLE_CLOUD_PROJECT?.trim()) {
+    try {
+      idCarta = await guardarCartaEnFirestore({
+        nombre,
+        ciudad,
+        carta,
+        respuesta,
+      });
+    } catch (error) {
+      // No bloqueamos la respuesta de Papá Noel si falla la persistencia en Firestore
+      console.error("Error al guardar la carta en Firestore:", error);
+    }
   }
 
   const registro: RegistroCarta = {

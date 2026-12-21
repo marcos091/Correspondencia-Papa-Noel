@@ -16,6 +16,7 @@
 # Archivos de entorno
 .env
 .env*
+!.env.example
 
 # Registros y diagnósticos
 npm-debug.log*

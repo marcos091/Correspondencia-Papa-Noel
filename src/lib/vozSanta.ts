@@ -2,11 +2,15 @@ import { createHash } from "node:crypto";
 import { GoogleGenAI } from "@google/genai";
 
 /**
- * Integración con Gemini TTS (Vertex AI) para sintetizar la voz de Papá Noel
- * leyendo cada respuesta de la postal. Solo debe importarse desde el servidor.
+ * Integración con Gemini TTS para sintetizar la voz de Papá Noel leyendo cada
+ * respuesta de la postal. Solo debe importarse desde el servidor.
+ *
+ * Modos de autenticación soportados (en orden de prioridad):
+ * 1. Google AI Studio (ideal para Vercel): definir `GEMINI_API_KEY`.
+ * 2. Vertex AI (Cloud Run / local): definir `GOOGLE_CLOUD_PROJECT` con ADC.
  */
 
-const GEMINI_TTS_MODEL = process.env.GEMINI_TTS_MODEL ?? "gemini-2.5-flash-tts";
+const GEMINI_TTS_MODEL = process.env.GEMINI_TTS_MODEL ?? "gemini-3.8-flash-tts";
 const GEMINI_TTS_LOCATION =
   process.env.GEMINI_TTS_LOCATION ?? process.env.GEMINI_LOCATION ?? "global";
 const VOZ_SANTA = process.env.SANTA_VOICE_NAME ?? "Charon";
@@ -115,9 +119,12 @@ export async function generarVozSanta(
     return existente;
   }
 
-  const proyecto = process.env.GOOGLE_CLOUD_PROJECT;
-  if (!proyecto) {
-    console.warn("GOOGLE_CLOUD_PROJECT no configurado; no se puede generar voz en servidor.");
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const proyecto = process.env.GOOGLE_CLOUD_PROJECT?.trim();
+  if (!apiKey && !proyecto) {
+    console.warn(
+      "No se configuró GEMINI_API_KEY ni GOOGLE_CLOUD_PROJECT; no se puede generar voz en servidor."
+    );
     return null;
   }
 
@@ -125,11 +132,13 @@ export async function generarVozSanta(
   const temporizador = setTimeout(() => controlador.abort(), TIEMPO_MAXIMO_VOZ_MS);
 
   try {
-    const ai = new GoogleGenAI({
-      vertexai: true,
-      project: proyecto,
-      location: GEMINI_TTS_LOCATION,
-    });
+    const ai = apiKey
+      ? new GoogleGenAI({ apiKey })
+      : new GoogleGenAI({
+          vertexai: true,
+          project: proyecto,
+          location: GEMINI_TTS_LOCATION,
+        });
 
     const promptLectura =
       "Lee en voz alta el siguiente mensaje navideño en español con una voz grave, cálida, paternal, alegre y entrañable de Papá Noel (Santa Claus) junto a la chimenea, con pausas naturales y entonación festiva. Lee únicamente el texto del mensaje sin agregar comentarios:\n\n" +

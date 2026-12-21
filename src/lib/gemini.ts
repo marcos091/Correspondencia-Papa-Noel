@@ -2,15 +2,17 @@ import { GoogleGenAI } from "@google/genai";
 import type { DatosCarta } from "./santa";
 
 /**
- * Integración con Gemini (Vertex AI) para generar la respuesta de Papá Noel.
+ * Integración con Gemini para generar la respuesta de Papá Noel.
  * IMPORTANTE: este archivo solo debe importarse desde código de servidor
  * (por ejemplo, route.ts), nunca desde componentes cliente.
  *
- * Autenticación sin API Key: usa ADC en local y la cuenta de servicio en Cloud Run.
+ * Modos de autenticación soportados (en orden de prioridad):
+ * 1. Google AI Studio (ideal para Vercel): definir `GEMINI_API_KEY`.
+ * 2. Vertex AI (Cloud Run / local): definir `GOOGLE_CLOUD_PROJECT` con ADC.
  */
 
 // Constantes fáciles de actualizar (también se pueden cambiar con variables de entorno)
-const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.7-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
 const GEMINI_LOCATION = process.env.GEMINI_LOCATION ?? "global";
 const TIEMPO_MAXIMO_MS = 20_000;
 const MAX_TOKENS_SALIDA = 1024;
@@ -47,9 +49,12 @@ export async function generarRespuestaConGemini({
   ciudad,
   carta,
 }: DatosCarta): Promise<string | null> {
-  const proyecto = process.env.GOOGLE_CLOUD_PROJECT;
-  if (!proyecto) {
-    console.warn("GOOGLE_CLOUD_PROJECT no está configurado; se usan plantillas.");
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const proyecto = process.env.GOOGLE_CLOUD_PROJECT?.trim();
+  if (!apiKey && !proyecto) {
+    console.warn(
+      "No se configuró GEMINI_API_KEY ni GOOGLE_CLOUD_PROJECT; se usan plantillas."
+    );
     return null;
   }
 
@@ -58,11 +63,13 @@ export async function generarRespuestaConGemini({
 
   try {
     // Se crea dentro de la función para no validar credenciales durante el build
-    const ai = new GoogleGenAI({
-      vertexai: true,
-      project: proyecto,
-      location: GEMINI_LOCATION,
-    });
+    const ai = apiKey
+      ? new GoogleGenAI({ apiKey })
+      : new GoogleGenAI({
+          vertexai: true,
+          project: proyecto,
+          location: GEMINI_LOCATION,
+        });
 
     const respuesta = await ai.models.generateContent({
       model: GEMINI_MODEL,
